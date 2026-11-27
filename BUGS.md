@@ -4,9 +4,14 @@ Original behaviour is preserved by default unless noted. Each entry lists what, 
 
 ## 1. Uninitialised accumulator in `calculateCov`
 - **Where:** `nucleoatac/multinomial_cov.pyx` (`cdef DTYPE_t value` is never set to 0 before `value += ...`).
-- **Impact:** C undefined behaviour. The variance (and so the nucleosome z-score) is only correct if the
-  stack slot happens to be 0. On the tested build it was 0 (outputs match a 0-initialised port byte for byte).
-- **Now:** the Rust port starts at 0.0. Nothing else to keep.
+- **Impact:** C undefined behaviour that makes `nucleoatac nuc` **nondeterministic**. The variance (and so the
+  nucleosome z-score) is only correct when the stack slot happens to hold 0. Otherwise it holds leftover garbage
+  (~1e9 in our runs), the z-score collapses to ~0 and a real nucleosome is silently dropped (and, through `merge`,
+  replaced by a nearby occupancy peak in `nucmap_combined`).
+- **Repro:** run the bioconda 0.3.4 `nucleoatac nuc` twice on the same inputs (smoke set, chr22:37-38 Mb, GSE170245):
+  the two `nucpos.bed.gz` files differ (8 vs 2 nucleosomes dropped in our runs). Rebuilding the same .pyx with only
+  `cdef DTYPE_t value = 0` gives a deterministic result that the port matches record for record.
+- **Now:** the Rust port starts at 0.0 (no flag to reproduce random garbage).
 
 ## 2. Typo in `_chunkCompare` breaks sorting of unsorted BED input
 - **Where:** `pyatac/chunk.py`, `_chunkCompare`: `elif chunk2.start > chunk2.start:` (should be `chunk1.start > chunk2.start`).
