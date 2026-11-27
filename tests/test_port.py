@@ -103,3 +103,13 @@ def test_occupancy_kernel_matches_numpy_reference():
     b.calculateOccupancyMLE_py(mat, bias, params)
     for x, y in [(a.vals, b.vals), (a.lower_bound, b.lower_bound), (a.upper_bound, b.upper_bound)]:
         np.testing.assert_array_equal(x, y)
+
+
+def test_rowwise_fft_correlation_matches_scipy():
+    from scipy import signal
+    from pyatac.utils import correlate_rows_valid
+    rng = np.random.default_rng(4)
+    m = rng.poisson(0.05, (146, 700)).astype(float)
+    v = rng.random((146, 121))
+    ref = signal.correlate(m, v, mode='valid')[0]
+    np.testing.assert_allclose(correlate_rows_valid(m, v), ref, rtol=1e-12, atol=1e-12 * np.abs(ref).max())
