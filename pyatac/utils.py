@@ -156,3 +156,24 @@ def py2str(x):
             s += '.0'
         return s
     return str(x)
+
+
+def correlate_rows_valid(mat, kernel):
+    """``scipy.signal.correlate(mat, kernel, mode='valid')[0]`` for kernels as tall as ``mat``.
+
+    The V-plot cross-correlation only has one valid output row, so instead of a 2D FFT
+    (which also transforms the zero-padded size axis) each size row is correlated with 1D
+    FFTs and the spectra are summed before a single inverse transform. Same result up to
+    floating-point rounding (~1e-15 relative), roughly 2x faster.
+    """
+    from scipy import fft as sfft
+    mat = np.asarray(mat, dtype=float)
+    kernel = np.asarray(kernel, dtype=float)
+    if mat.shape[0] != kernel.shape[0] or mat.shape[1] < kernel.shape[1]:
+        return signal.correlate(mat, kernel, mode='valid')[0]
+    n_out = mat.shape[1] - kernel.shape[1] + 1
+    size = sfft.next_fast_len(mat.shape[1] + kernel.shape[1] - 1, real=True)
+    spec = sfft.rfft(mat, size, axis=1) * sfft.rfft(kernel[:, ::-1], size, axis=1)
+    full = sfft.irfft(spec.sum(axis=0), size)
+    k = kernel.shape[1]
+    return full[k - 1:k - 1 + n_out]

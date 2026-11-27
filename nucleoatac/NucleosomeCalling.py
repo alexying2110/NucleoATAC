@@ -15,7 +15,7 @@ from pyatac.chunk import Chunk
 from pyatac.utils import call_peaks, reduce_peaks, read_chrom_sizes_from_bam
 from pyatac.chunkmat2d import FragmentMat2D, BiasMat2D
 from pyatac.bias import InsertionBiasTrack, PWM
-from pyatac.utils import py2str
+from pyatac.utils import py2str, correlate_rows_valid
 
 
 #import warnings
@@ -31,9 +31,9 @@ class SignalTrack(Track):
         if offset<0:
             raise Exception("Insufficient flanking region on \
                     mat to calculate signal")
-        self.vals = signal.correlate(mat.get(vmat.lower,vmat.upper,
+        self.vals = correlate_rows_valid(mat.get(vmat.lower,vmat.upper,
                                               mat.start + offset, mat.end - offset),
-                                       vmat.mat,mode = 'valid')[0]
+                                       vmat.mat)
 
 class NormSignalTrack(Track):
     """Class for storing normalized signal track"""
@@ -57,10 +57,10 @@ class BiasTrack(Track):
         self.cov.calculateCoverage(self.bias_mat, vmat.lower,
                                    vmat.upper, vmat.w*2+1)
         self.nuc_cov = nuc_cov.vals
-        self.vals = signal.correlate(self.bias_mat.get(vmat.lower,vmat.upper,
+        self.vals = correlate_rows_valid(self.bias_mat.get(vmat.lower,vmat.upper,
                                                          self.bias_mat.start + offset,
                                                          self.bias_mat.end - offset),
-                                       vmat.mat,mode = 'valid')[0]
+                                       vmat.mat)
         self.vals = self.vals * self.nuc_cov/ self.cov.vals
 
 
