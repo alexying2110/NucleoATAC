@@ -11,9 +11,15 @@ Backward compatible (deprecated) style, handled by the original parsers in
     nucleoatac occ|vprocess|nuc|merge|nfr --flag value ...
 """
 
+import os
+
+# Parallelism comes from worker processes (--threads); keep BLAS/OpenMP single-threaded in
+# every process (inherited by the spawned workers) to avoid oversubscription.
+for _var in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS'):
+    os.environ.setdefault(_var, '1')
+
 import argparse
 import datetime
-import os
 import shutil
 import sys
 import time
