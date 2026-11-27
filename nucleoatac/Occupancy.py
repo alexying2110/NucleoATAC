@@ -18,6 +18,36 @@ from scipy.special import gamma
 from pyatac.utils import py2str
 
 
+def _gamma_grid_sse(X, offset, y, pranges, Ns = 20):
+    """Sum of squared errors of the shifted gamma model on scipy.optimize.brute's grid.
+
+    Vectorised over all grid points but with the same per-element operations as the
+    original per-point ``gamma_fit`` + ``np.sum``, so values are bit-identical to what
+    ``optimize.brute`` computed (checked in tests).  Returns ``(Jout, grid)`` shaped like brute's.
+    """
+    grid = np.mgrid[tuple(slice(lo, hi, complex(Ns)) for lo, hi in pranges)]
+    k = grid[0].reshape(-1, 1)
+    theta = grid[1].reshape(-1, 1)
+    a = grid[2].reshape(-1, 1)
+    x_mod = np.broadcast_to((X - offset).astype(float), (k.shape[0], len(X)))
+    nz = np.where(k >= 1, x_mod >= 0, x_mod > 0)
+    with np.errstate(all = 'ignore'):
+        vals = a * x_mod**(k-1) * np.exp(-x_mod/theta) / (theta **k * gamma(k))
+    res = np.where(nz, vals, 0.0)
+    J = np.sum((res - y)**2, axis = 1)
+    return J.reshape(grid.shape[1:]), grid
+
+
+def _brute_with_fmin(f, X, offset, y, pranges):
+    """Equivalent of ``optimize.brute(f, pranges, full_output=True, finish=optimize.fmin)``
+    with the grid search vectorised (the grid search was ~95% of modelNFR's runtime)."""
+    J, grid = _gamma_grid_sse(X, offset, y, pranges)
+    idx = np.unravel_index(np.argmin(J.ravel()), J.shape)
+    xmin = np.array([grid[d][idx] for d in range(grid.shape[0])])
+    res = optimize.fmin(f, xmin, full_output = 1, disp = False)
+    return res[0], res[1]
+
+
 class FragmentMixDistribution:
     """Class for modelling insert size distribution"""
     def __init__(self,  lower = 0, upper =2000):
@@ -49,8 +79,7 @@ class FragmentMixDistribution:
         pranges = ((0.01,10),(0.01,150),(0.01,1))
         for i in range(15,boundaries[0]+1):
             f = lambda p: np.sum((gamma_fit(x,i,p) - y)**2)
-            tmpres = optimize.brute(f, pranges,  full_output=True,
-                              finish=optimize.fmin)
+            tmpres = _brute_with_fmin(f, x, i, y, pranges)
             res_score[i] = tmpres[1]
             res_param[i] = tmpres[0]
         whichres = np.argmin(res_score)

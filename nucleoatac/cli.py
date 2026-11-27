@@ -41,6 +41,8 @@ def nucleoatac_main(args):
                                         '--fasta', args.fasta, '--pwm', args.pwm, '--sizes', args.out + '.fragmentsizes.txt']
         if args.write_all:
             nuc_args_list.extend(['--write_all'])
+        if getattr(args, 'exact_variance', False):
+            nuc_args_list.extend(['--exact_variance'])
         nuc_args = parser.parse_args(nuc_args_list)
         merge_args = parser.parse_args(['merge','--occpeaks',args.out +'.occpeaks.bed.gz','--nucpos',args.out+'.nucpos.bed.gz',
                                         '--out',args.out])
@@ -224,6 +226,8 @@ def add_nuc_parser( subparsers):
                     help="write all tracks")
     group3.add_argument('--not_atac', dest = "atac",  action="store_false", default = True,
                     help="data is not atac-seq")
+    group3.add_argument('--exact_variance', action="store_true", default = False,
+                    help="use the original O(n^2) variance summation (bit-identical z-scores, much slower)")
     group5 = parser.add_argument_group('Nucleosome calling parameters','Change with caution')
     group5.add_argument('--min_z', metavar='float', default = 3,
         help = 'Z-score threshold for nucleosome calls. Default is 3', type = float)
@@ -261,6 +265,8 @@ def add_run_parser( subparsers):
                     help='Number of cores to use',type=int)
     group3.add_argument('--write_all', action="store_true", default = False,
                     help="write all tracks")
+    group3.add_argument('--exact_variance', action="store_true", default = False,
+                    help="use the original O(n^2) variance summation (bit-identical z-scores, much slower)")
     return
 
 

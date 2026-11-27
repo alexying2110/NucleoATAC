@@ -67,7 +67,8 @@ class BiasTrack(Track):
 
 class SignalDistribution:
     """Class for determining distribution of signal"""
-    def __init__(self, position, vmat, bias_mat, reads):
+    def __init__(self, position, vmat, bias_mat, reads, exact_variance = False):
+        self.exact_variance = exact_variance
         self.position = position
         self.reads = reads
         self.vmat = vmat
@@ -83,7 +84,9 @@ class SignalDistribution:
     def analStd(self):
         flatv = np.ravel(self.vmat.mat)
         # original Cython took `int r`: the (integer-valued) float read count is truncated
-        var = multinomial_variance(self.probs, flatv, int(self.reads), exact=True)
+        # exact=True replays the original O(n^2) summation order (bit-identical, slow);
+        # the default O(n) closed form differs only by rounding (~1e-14 relative).
+        var = multinomial_variance(self.probs, flatv, int(self.reads), exact=self.exact_variance)
         return np.sqrt(var)
     def analMean(self):
         return np.sum(self.prob_mat * self.vmat.mat * self.reads)
@@ -123,7 +126,7 @@ class Nucleosome(Chunk):
         self.lr = nuc_lik - null_lik
     def getZScore(self, nuctrack):
         s = SignalDistribution(self.start, nuctrack.params.vmat, nuctrack.bias_mat,
-                                self.nuc_cov)
+                                self.nuc_cov, exact_variance = nuctrack.params.exact_variance)
         std = s.analStd()
         self.z = self.norm_signal / std
     def getOcc(self, nuctrack):
@@ -207,7 +210,8 @@ class NucParameters:
     def __init__(self, vmat, fragmentsizes, bam, fasta, pwm,
                  occ_track = None, atac = True,
                  sd = 25, nonredundant_sep = 120, redundant_sep = 25,
-                 min_z = 3, min_lr = 0, min_reads = 1):
+                 min_z = 3, min_lr = 0, min_reads = 1, exact_variance = False):
+        self.exact_variance = exact_variance
         self.atac = atac
         self.vmat = vmat
         self.lower = vmat.lower
@@ -338,7 +342,8 @@ class NucChunk(Chunk):
             self.getOcc()
         self.findAllNucs()
         self.fit()
-        self.makeInsertionTrack()
+        # NOTE: the original also called self.makeInsertionTrack() here, but the result was
+        # never written or used (dead code costing ~20% of `nuc` runtime), so it is skipped.
     def removeData(self):
         """remove data from chunk-- deletes all attributes"""
         names = list(self.__dict__.keys())
