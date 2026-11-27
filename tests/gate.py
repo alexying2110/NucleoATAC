@@ -69,6 +69,7 @@ def compare_bedgraph_tol(a_lines, b_lines, rtol, atol):
 # in a different local optimum (redundant calls more often). Gate: >= 85% of records within 1e-3 relative and Pearson r >= 0.99.
 STAT_COLS = {'nucpos.bed.gz': [13], 'nucpos.redundant.bed.gz': [13]}
 STAT_REL, STAT_FRAC, STAT_R = 1e-3, 0.85, 0.99
+STAT_MIN_N, STAT_SMALL_RTOL = 20, 0.05
 COL_RTOL = {k: {c: math.inf for c in v} for k, v in STAT_COLS.items()}
 
 
@@ -80,6 +81,10 @@ def stat_gate(a_lines, b_lines, col):
     if not keys:
         return True, ''
     xs = [a[k] for k in keys]; ys = [b[k] for k in keys]
+    if len(keys) < STAT_MIN_N:  # too few records for fractions / correlation: per-record 5% bound
+        worst = max(abs(x - y) / max(abs(x), 1e-300) for x, y in zip(xs, ys))
+        return worst <= STAT_SMALL_RTOL, f' col{col}: n={len(keys)} max rel {worst:.2g} (<= {STAT_SMALL_RTOL:g})'
+
     close = sum(abs(x - y) <= STAT_REL * abs(x) for x, y in zip(xs, ys)) / len(keys)
     mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
     sxy = sum((x - mx) * (y - my) for x, y in zip(xs, ys))
