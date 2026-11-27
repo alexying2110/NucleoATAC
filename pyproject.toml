@@ -23,12 +23,15 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Bio-Informatics",
 ]
 
+[project.scripts]
+nucleoatac = "nucleoatac.main:main"
+
 [project.urls]
 Homepage = "https://github.com/GreenleafLab/NucleoATAC"
 
 [tool.setuptools]
 packages = ["nucleoatac", "nucleoatac.vplot", "pyatac", "pyatac.pwm"]
-script-files = ["bin/nucleoatac", "bin/pyatac"]
+script-files = ["bin/pyatac"]
 
 [tool.setuptools.package-data]
 "nucleoatac.vplot" = ["*.VMat"]

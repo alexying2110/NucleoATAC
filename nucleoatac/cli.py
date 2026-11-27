@@ -1,4 +1,9 @@
-###-----------Import modules---------------####
+"""Original (0.3.x) argparse interface: ``nucleoatac <step> --flag value``.
+
+Kept unchanged for backward compatibility; the new kltk-style front end lives in
+:mod:`nucleoatac.main` and falls back to these parsers for the step subcommands and
+for ``nucleoatac run --bed ... --bam ... --fasta ... --out <basename>``.
+"""
 
 import argparse
 import nucleoatac.Magic
@@ -32,38 +37,10 @@ def nucleoatac_main(args):
         print('---------Calling NFR positions--------------------------------------------------')
         run_nfr(args)
     elif call == "run":
-        occ_args = parser.parse_args(list(map(str,['occ','--bed',args.bed,'--bam',args.bam,
-                                            '--fasta', args.fasta, '--pwm', args.pwm,
-                                            '--out',args.out,'--cores',args.cores])))
-        vprocess_args = parser.parse_args(['vprocess','--sizes',args.out+'.nuc_dist.txt','--out',args.out])
-        nuc_args_list = ['nuc','--bed',args.bed,'--bam',args.bam,'--out',args.out,'--cores', str(args.cores),
-                                        '--occ_track', args.out + '.occ.bedgraph.gz','--vmat', args.out + '.VMat',
-                                        '--fasta', args.fasta, '--pwm', args.pwm, '--sizes', args.out + '.fragmentsizes.txt']
-        if args.write_all:
-            nuc_args_list.extend(['--write_all'])
-        if getattr(args, 'exact_variance', False):
-            nuc_args_list.extend(['--exact_variance'])
-        nuc_args = parser.parse_args(nuc_args_list)
-        merge_args = parser.parse_args(['merge','--occpeaks',args.out +'.occpeaks.bed.gz','--nucpos',args.out+'.nucpos.bed.gz',
-                                        '--out',args.out])
-        nfr_args = parser.parse_args(['nfr','--bed', args.bed, '--occ_track', args.out + '.occ.bedgraph.gz', '--calls', 
-                                        args.out + '.nucmap_combined.bed.gz','--out',args.out, '--fasta', args.fasta, 
-                                        '--pwm', args.pwm , '--bam', args.bam])
-        from nucleoatac.run_occ import run_occ
-        from nucleoatac.run_vprocess import run_vprocess
-        from nucleoatac.run_nuc import run_nuc
-        from nucleoatac.merge import run_merge
-        from nucleoatac.run_nfr import run_nfr
-        print('---------Step1: Computing Occupancy and Nucleosomal Insert Distribution---------')
-        run_occ(occ_args)
-        print('---------Step2: Processing Vplot------------------------------------------------')
-        run_vprocess(vprocess_args)
-        print('---------Step3: Obtaining nucleosome signal and calling positions---------------')
-        run_nuc(nuc_args)
-        print('---------Step4: Making combined nucleosome position map ------------------------')
-        run_merge(merge_args)
-        print('---------Step5: Calling NFR positions-------------------------------------------')
-        run_nfr(nfr_args)
+        from nucleoatac.pipeline import run_pipeline
+        run_pipeline(bam = args.bam, bed = args.bed, fasta = args.fasta, out = args.out,
+                     cores = args.cores, pwm = args.pwm, write_all = args.write_all,
+                     exact_variance = getattr(args, 'exact_variance', False))
 
 
 
