@@ -11,6 +11,9 @@ Original behaviour is preserved by default unless noted. Each entry lists what, 
 - **Repro:** run the bioconda 0.3.4 `nucleoatac nuc` twice on the same inputs (smoke set, chr22:37-38 Mb, GSE170245):
   the two `nucpos.bed.gz` files differ (8 vs 2 nucleosomes dropped in our runs). Rebuilding the same .pyx with only
   `cdef DTYPE_t value = 0` gives a deterministic result that the port matches record for record.
+- **Size of the effect (chr22 bench, 2083 peaks):** the original called 1698 nucleosomes (nucpos + redundant); with
+  the accumulator fixed it calls 1766. All 1698 are among the 1766; 68 (3.9%) were dropped at random, which also
+  changed 109 `nucmap_combined` records and 35 `nfrpos` records.
 - **Now:** the Rust port starts at 0.0 (no flag to reproduce random garbage).
 
 ## 2. Typo in `_chunkCompare` breaks sorting of unsorted BED input
