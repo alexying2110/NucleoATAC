@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "NucleoATAC"
+version = "0.4.0.dev0"
+description = "Nucleosome calling from ATAC-seq (Python 3 port with native Rust kernels)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Alicia Schep" }]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.8",
+    "pysam>=0.20",
+    "matplotlib>=3.3",
+    "nucleoatac-native",   # Rust extension in ./rust (pip install ./rust)
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.urls]
+Homepage = "https://github.com/GreenleafLab/NucleoATAC"
+
+[tool.setuptools]
+packages = ["nucleoatac", "nucleoatac.vplot", "pyatac", "pyatac.pwm"]
+script-files = ["bin/nucleoatac", "bin/pyatac"]
+
+[tool.setuptools.package-data]
+"nucleoatac.vplot" = ["*.VMat"]
+"pyatac.pwm" = ["*.PWM.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
