@@ -66,7 +66,7 @@ class PWM:
             elif state == 'nucleotides':
                 nucleotides = line.strip('\n').split()
             elif state == 'mat':
-                mat.append(map(float,line.strip('\n').split('\t')))
+                mat.append(list(map(float,line.strip('\n').split('\t'))))
         infile.close()
         try:
             new = PWM(np.array(mat), up, down, nucleotides)
@@ -112,7 +112,7 @@ class InsertionBiasTrack(Track):
         else:
             ebias = self.vals
         smoothed = smooth(ebias,windowlen, window, norm = False)
-        flank = windowlen/2
+        flank = windowlen//2
         if self.log:
             self.vals = np.log(ebias[flank:-flank]/(smoothed-ebias[flank:-flank]))
         else:

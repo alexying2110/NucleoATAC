@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.4,<2"]
+build-backend = "maturin"
+
+[project]
+name = "nucleoatac-native"
+version = "0.4.0"
+description = "Native (Rust) kernels for NucleoATAC"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[tool.maturin]
+module-name = "nucleoatac_native._native"
+python-source = "python"
+features = ["pyo3/extension-module"]

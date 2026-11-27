@@ -1,0 +1,19 @@
+[package]
+name = "nucleoatac-native"
+version = "0.4.0"
+edition = "2021"
+description = "Native (Rust) kernels for NucleoATAC"
+license = "MIT"
+
+[lib]
+name = "_native"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py39"] }
+numpy = "0.23"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

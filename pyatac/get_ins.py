@@ -12,7 +12,6 @@ import itertools
 import numpy as np
 import pysam
 import traceback
-import pyximport; pyximport.install(setup_args={"include_dirs":np.get_include()})
 from pyatac.tracks import InsertionTrack
 from pyatac.chunk import ChunkList
 from pyatac.utils import shell_command, read_chrom_sizes_from_bam
@@ -21,12 +20,12 @@ def _insHelperSmooth(arg):
     """Computes smoothed insertion track for a particular set of bed regions"""
     (chunk, args) = arg
     try:
-        offset = args.smooth / 2
+        offset = args.smooth // 2
         ins = InsertionTrack(chunk.chrom, chunk.start - offset, chunk.end + offset)
         ins.calculateInsertions( args.bam, lower = args.lower, upper = args.upper, atac = args.atac)
         ins.smooth_track(args.smooth, window = "gaussian", mode= 'valid')
     except Exception as e:
-        print('Caught exception when processing:\n'+  chunk.asBed()+"\n")
+        print(('Caught exception when processing:\n'+  chunk.asBed()+"\n"))
         traceback.print_exc()
         print()
         raise e
@@ -39,7 +38,7 @@ def _insHelper(arg):
         ins = InsertionTrack(chunk.chrom, chunk.start, chunk.end)
         ins.calculateInsertions( args.bam, lower = args.lower, upper = args.upper, atac = args.atac)
     except Exception as e:
-        print('Caught exception when processing:\n'+  chunk.asBed()+"\n")
+        print(('Caught exception when processing:\n'+  chunk.asBed()+"\n"))
         traceback.print_exc()
         print()
         raise e
@@ -51,7 +50,7 @@ def _writeIns(track_queue, out):
         for track in iter(track_queue.get, 'STOP'):
             track.write_track(out_handle)
             track_queue.task_done()
-    except Exception, e:
+    except Exception as e:
         print('Caught exception when writing insertion track\n')
         traceback.print_exc()
         print()
@@ -71,7 +70,7 @@ def get_ins(args, bases = 50000, splitsize = 1000):
     if args.bed is None:
         chrs = read_chrom_sizes_from_bam(args.bam)
         chunks = ChunkList.convertChromSizes(chrs, splitsize = splitsize)
-        sets = chunks.split(items = bases/splitsize)
+        sets = chunks.split(items = bases//splitsize)
     else:
         chunks = ChunkList.read(args.bed)
         chunks.merge()
@@ -85,9 +84,9 @@ def get_ins(args, bases = 50000, splitsize = 1000):
     write_process.start()
     for j in sets:
         if args.smooth:
-            tmp = pool1.map(_insHelperSmooth, zip(j,itertools.repeat(args)))
+            tmp = pool1.map(_insHelperSmooth, list(zip(j,itertools.repeat(args))))
         else:
-            tmp = pool1.map(_insHelper, zip(j,itertools.repeat(args)))
+            tmp = pool1.map(_insHelper, list(zip(j,itertools.repeat(args))))
         for track in tmp:
             write_queue.put(track)
     pool1.close()
