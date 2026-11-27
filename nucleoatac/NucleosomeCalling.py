@@ -93,6 +93,27 @@ class SignalDistribution:
 
 
 
+def _forward_diff_grad(func, epsilon = 1e-8):
+    """Gradient by plain forward differences, as scipy <= 1.4 used for L-BFGS-B.
+
+    Newer scipy switched to ``approx_derivative`` (bounds-aware steps), which moves the
+    optimiser to slightly different points; this keeps the original 0.3.4 behaviour
+    (scipy 1.2 ``_approx_fprime_helper``) so the fitted "fuzziness" stays comparable.
+    """
+    def grad(xk, *args):
+        xk = np.asarray(xk, dtype = float)
+        f0 = func(xk, *args)
+        g = np.zeros((len(xk),), float)
+        ei = np.zeros((len(xk),), float)
+        for k in range(len(xk)):
+            ei[k] = 1.0
+            d = epsilon * ei
+            g[k] = (func(xk + d, *args) - f0) / d[k]
+            ei[k] = 0.0
+        return g
+    return grad
+
+
 def norm(x, v, w, mean):
     """compute values of normal pdf with given mean and sd at values in x"""
     norm = (1.0/(np.sqrt(2*np.pi*v)) *
@@ -154,7 +175,8 @@ class Nucleosome(Chunk):
         def fitNorm(guess, bound, sig):
             """Fit a normal to the signal with lower and upperbounds to sd"""
             a = (sig,)
-            res = optimize.minimize(err_func,guess,args = a, bounds=bound,method="L-BFGS-B")
+            res = optimize.minimize(err_func,guess,args = a, bounds=bound,method="L-BFGS-B",
+                                    jac = _forward_diff_grad(err_func))
             return res
         index = self.start - nuctrack.start
         allnucs = nuctrack.sorted_nuc_keys
