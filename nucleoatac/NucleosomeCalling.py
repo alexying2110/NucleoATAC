@@ -8,13 +8,14 @@ import numpy as np
 from scipy import optimize, signal
 from copy import copy
 from bisect import bisect_left
-from nucleoatac.multinomial_cov import calculateCov
+from nucleoatac_native import multinomial_variance
 from nucleoatac.Occupancy import OccupancyTrack
 from pyatac.tracks import Track, CoverageTrack
 from pyatac.chunk import Chunk
 from pyatac.utils import call_peaks, reduce_peaks, read_chrom_sizes_from_bam
 from pyatac.chunkmat2d import FragmentMat2D, BiasMat2D
 from pyatac.bias import InsertionBiasTrack, PWM
+from pyatac.utils import py2str
 
 
 #import warnings
@@ -81,7 +82,8 @@ class SignalDistribution:
         self.scores = [np.sum(self.simulateReads() * self.vmat.mat) for x in range(numiters)]
     def analStd(self):
         flatv = np.ravel(self.vmat.mat)
-        var = calculateCov(self.probs, flatv, self.reads)
+        # original Cython took `int r`: the (integer-valued) float read count is truncated
+        var = multinomial_variance(self.probs, flatv, int(self.reads), exact=True)
         return np.sqrt(var)
     def analMean(self):
         return np.sum(self.prob_mat * self.vmat.mat * self.reads)
@@ -192,7 +194,7 @@ class Nucleosome(Chunk):
         self.weight = res['x'][1]
         self.fit_pos = res['x'][2]+left
     def asBed(self):
-        out = "\t".join(map(str,[self.chrom, self.start, self.end, self.z, self.occ, self.occ_lower, self.occ_upper, self.lr,
+        out = "\t".join(map(py2str,[self.chrom, self.start, self.end, self.z, self.occ, self.occ_lower, self.occ_upper, self.lr,
                self.norm_signal, self.nuc_signal, self.nuc_cov, self.nfr_cov,
                 self.fuzz]))
         return out

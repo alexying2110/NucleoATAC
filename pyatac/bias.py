@@ -4,7 +4,6 @@ General tools for dealing with ATAC-Seq data using Python.
 @author: Alicia Schep, Greenleaf Lab, Stanford University
 """
 
-from pkg_resources import resource_filename
 import os
 import numpy as np
 import scipy.signal as signal
@@ -14,7 +13,7 @@ from pyatac.utils import smooth
 
 
 def pwm_parse(name):
-    out = resource_filename('pyatac.pwm', name + '.PWM.txt')
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pwm', name + '.PWM.txt')
     if os.path.isfile(out):
         return out
     else:

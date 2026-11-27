@@ -10,6 +10,7 @@ from scipy import signal, ndimage
 import numpy as np
 from copy import copy
 import matplotlib.pyplot as plt
+from pyatac.utils import py2str
 
 class VMat_Error(Exception):
     """Class for errors in VMat function"""
@@ -89,11 +90,11 @@ class VMat:
             raise Exception("Mode must be one of 'same' or 'valid'")
     def smooth(self, sd = 1):
         """smooth v-plot using gaussian kernel"""
-        self.mat = ndimage.filters.gaussian_filter(self.mat,sd,
+        self.mat = ndimage.gaussian_filter(self.mat,sd,
                                                           mode='constant')
     def smooth1d(self, sd = 1, axis = 1):
         """smooth v-plot along one axis only"""
-        self.mat = ndimage.filters.gaussian_filter1d(self.mat,sd,axis,
+        self.mat = ndimage.gaussian_filter1d(self.mat,sd,axis,
                                                           mode='nearest')
     def norm(self):
         """normalize v matrix so that signal minus even background will be 1 divided by base pairs in window"""
@@ -186,7 +187,7 @@ class VMat:
         out.write(str(self.upper)+'\n')
         out.write('#mat\n')
         for row in self.mat:
-            out.write("\t".join(map(str,row))+'\n')
+            out.write("\t".join(map(py2str,row))+'\n')
         out.close()
     @staticmethod
     def open(filename):

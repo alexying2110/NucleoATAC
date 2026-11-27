@@ -6,6 +6,7 @@ General tools for dealing with ATAC-Seq data using Python.
 """
 
 import gzip
+from functools import cmp_to_key
 import warnings
 
 class Chunk():
@@ -94,7 +95,7 @@ class ChunkList(list):
             raise ValueError("Expecting Chunk")
     def sort(self):
         """sort regions"""
-        list.sort(self, cmp = _chunkCompare)
+        list.sort(self, key = cmp_to_key(_chunkCompare))
     def isSorted(self):
         """check that regions are sorted"""
         return all([_chunkCompare(self[i],self[i+1])==-1 for i in range(len(self)-1)])
@@ -134,7 +135,7 @@ class ChunkList(list):
                 min_offset = None, min_length = 1, chrom_source = "FASTA file"):
         """Make a list of chunks from a tab-delimited bedfile"""
         if bedfile[-3:] == '.gz':
-            infile = gzip.open(bedfile,"r")
+            infile = gzip.open(bedfile,"rt")
         else:
             infile = open(bedfile,"r")
         out = ChunkList()

@@ -15,6 +15,7 @@ from pyatac.utils import smooth, call_peaks, read_chrom_sizes_from_fasta
 from pyatac.chunkmat2d import FragmentMat2D, BiasMat2D
 from pyatac.bias import InsertionBiasTrack, PWM
 from scipy.special import gamma
+from pyatac.utils import py2str
 
 
 class FragmentMixDistribution:
@@ -43,7 +44,7 @@ class FragmentMixDistribution:
                 nz = x_mod > 0
             res[nz] = a * x_mod[nz]**(k-1) * np.exp(-x_mod[nz]/theta) / (theta **k * gamma(k))
             return res 
-        res_score = np.ones(boundaries[0]+1)*np.float('inf')
+        res_score = np.ones(boundaries[0]+1)*float('inf')
         res_param = [0 for i in range(boundaries[0]+1)]
         pranges = ((0.01,10),(0.01,150),(0.01,1))
         for i in range(15,boundaries[0]+1):
@@ -163,7 +164,7 @@ class OccPeak(Chunk):
         self.occ_upper = chunk.occ.smoothed_upper[pos - chunk.occ.start]
         self.reads = chunk.cov.get(pos = pos)
     def asBed(self):
-        out = "\t".join(map(str,[self.chrom,self.start,self.end,self.occ,self.occ_lower,self.occ_upper,self.reads])) 
+        out = "\t".join(map(py2str,[self.chrom,self.start,self.end,self.occ,self.occ_lower,self.occ_upper,self.reads])) 
         return out
     def write(self, handle):
         """write bed line for peak"""

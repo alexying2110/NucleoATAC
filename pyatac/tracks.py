@@ -11,6 +11,7 @@ from pyatac.chunk import Chunk
 from pyatac.utils import smooth
 from pyatac.fragments import getInsertions, getStrandedInsertions
 from pyatac.seq import get_sequence, seq_to_mat, complement
+from pyatac.utils import py2str
 
 class Track(Chunk):
     """Generic class for various types of signal tracks"""
@@ -59,7 +60,7 @@ class Track(Chunk):
                 prev_value = vals[i]
             elif prev_value is not None and not np.isnan(prev_value):
                 if write_zero or prev_value!=0:
-                    output += "\t".join(map(str,[self.chrom,start_range,start+i,prev_value]))+"\n"
+                    output += "\t".join(map(py2str,[self.chrom,start_range,start+i,prev_value]))+"\n"
                 start_range = start + i
                 prev_value = vals[i]
             else:
@@ -67,9 +68,9 @@ class Track(Chunk):
                 prev_value = vals[i]
         if prev_value==0:
             if write_zero:
-                output += "\t".join(map(str,[self.chrom,start_range,end,prev_value]))+"\n"
+                output += "\t".join(map(py2str,[self.chrom,start_range,end,prev_value]))+"\n"
         elif not np.isnan(prev_value):
-            output += "\t".join(map(str,[self.chrom,start_range,end,prev_value]))+"\n"
+            output += "\t".join(map(py2str,[self.chrom,start_range,end,prev_value]))+"\n"
         handle.write(output)
     def read_track(self, bedgraph, start = None, end = None, empty = np.nan, flank = None):
         """Read track values from BigWig file handle"""

@@ -37,7 +37,7 @@ def smooth(sig, window_len, window='flat', sd = None, mode = 'valid',
     if window=='gaussian' and sd is None:
         sd = (window_len-1)/6.0
     if window=="gaussian":
-        w = signal.gaussian(window_len,sd)
+        w = signal.windows.gaussian(window_len,sd)
     if window=="flat":
         w = np.ones(window_len)
     sig_nonan = copy(sig)
@@ -139,3 +139,20 @@ def read_chrom_sizes(sizesFile):
 
 
 
+
+
+def py2str(x):
+    """``str(x)`` exactly as Python 2.7 printed it.
+
+    Python 2's ``str()`` of a *builtin* float rounds to 12 significant digits
+    (``%.12g``, plus ``.0`` for integral values), whereas Python 3 prints the
+    shortest round-trip repr.  numpy scalars (``np.float64``) already printed the
+    shortest repr under numpy >= 1.14 on Python 2, so they are left alone.
+    Used for all text outputs so files stay byte-identical to the original.
+    """
+    if type(x) is float:
+        s = '%.12g' % x
+        if s.lstrip('-').isdigit():
+            s += '.0'
+        return s
+    return str(x)

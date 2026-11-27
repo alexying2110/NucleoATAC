@@ -11,6 +11,7 @@ from pyatac.chunk import Chunk, ChunkList
 import gzip
 import pysam
 import os
+from pyatac.utils import py2str
 
 class MergedNuc(Chunk):
     def __init__(self, chrom, start, end, occ, occ_lower, occ_upper, reads, source):
@@ -23,7 +24,7 @@ class MergedNuc(Chunk):
         self.reads = reads
         self.source = source
     def asBed(self):
-        out = "\t".join(map(str,[self.chrom,self.start,self.end,self.occ,self.occ_lower,self.occ_upper,self.reads, self.source])) 
+        out = "\t".join(map(py2str,[self.chrom,self.start,self.end,self.occ,self.occ_lower,self.occ_upper,self.reads, self.source])) 
         return out
     def write(self, handle):
         """write bed line for peak"""
@@ -36,7 +37,7 @@ class NucList(ChunkList):
     def read(bedfile, source, min_occ = 0):
         """Make a list of chunks from a tab-delimited bedfile"""
         if bedfile[-3:] == '.gz':
-            infile = gzip.open(bedfile,"r")
+            infile = gzip.open(bedfile,"rt")
         else:
             infile = open(bedfile,"r")
         out = NucList()

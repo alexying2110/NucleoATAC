@@ -1,3 +1,4 @@
-from pkg_resources import resource_filename
+import os
 
-default_vplot = resource_filename('nucleoatac.vplot','standard_vplot.VMat')
+#: Default V-plot (S. cerevisiae) shipped with the package.
+default_vplot = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vplot', 'standard_vplot.VMat')

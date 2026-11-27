@@ -11,6 +11,7 @@ from pyatac.chunk import Chunk
 from pyatac.utils import read_chrom_sizes_from_fasta
 from pyatac.bias import PWM, InsertionBiasTrack
 from copy import copy
+from pyatac.utils import py2str
 
 
 class NFR(Chunk):
@@ -25,7 +26,7 @@ class NFR(Chunk):
         self.ins_density = np.mean(nfrtrack.ins.get(left,right))
         self.bias_density = np.mean(nfrtrack.bias.get(left, right, log = False))
     def asBed(self):
-        out = "\t".join(map(str,[self.chrom, self.start, self.end, self.occ, self.min_upper, self.ins_density, self.bias_density]))
+        out = "\t".join(map(py2str,[self.chrom, self.start, self.end, self.occ, self.min_upper, self.ins_density, self.bias_density]))
         return out 
     def write(self, handle):
         handle.write(self.asBed() + "\n")

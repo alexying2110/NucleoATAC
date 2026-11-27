@@ -6,6 +6,7 @@ Classes for working with fragment distribution
 
 import numpy as np
 from pyatac.fragments import getAllFragmentSizes, getFragmentSizesFromChunkList
+from pyatac.utils import py2str
 
 
 
@@ -48,7 +49,7 @@ class FragmentSizes:
         f.write("#upper\n")
         f.write(str(self.upper)+"\n")
         f.write("#sizes\n")
-        f.write("\t".join(map(str,self.get()))+"\n")
+        f.write("\t".join(map(py2str,self.get()))+"\n")
         f.close()
     @staticmethod
     def open(filename):
