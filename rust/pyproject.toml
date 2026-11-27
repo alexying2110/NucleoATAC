@@ -12,4 +12,4 @@ dependencies = ["numpy"]
 [tool.maturin]
 module-name = "nucleoatac_native._native"
 python-source = "python"
-features = ["pyo3/extension-module"]
+features = ["extension-module"]

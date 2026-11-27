@@ -10,8 +10,12 @@ name = "_native"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-pyo3 = { version = "0.23", features = ["extension-module", "abi3-py39"] }
+pyo3 = { version = "0.23", features = ["abi3-py39"] }
 numpy = "0.23"
+
+[features]
+# enabled by maturin (pyproject.toml); left off for `cargo test` so the test binary links libpython
+extension-module = ["pyo3/extension-module"]
 
 [profile.release]
 opt-level = 3

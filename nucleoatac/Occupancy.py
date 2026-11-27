@@ -16,6 +16,7 @@ from pyatac.chunkmat2d import FragmentMat2D, BiasMat2D
 from pyatac.bias import InsertionBiasTrack, PWM
 from scipy.special import gamma
 from pyatac.utils import py2str
+from nucleoatac_native import occupancy_track
 
 
 def _gamma_grid_sse(X, offset, y, pranges, Ns = 20):
@@ -155,7 +156,23 @@ class OccupancyTrack(Track):
     def __init__(self, chrom, start, end):
         Track.__init__(self, chrom, start, end, "occupancy")
     def calculateOccupancyMLE(self, mat, bias_mat, params):
-        """Calculate Occupancy track"""
+        """Calculate Occupancy track (MLE in a sliding window, every ``params.step`` bp).
+
+        The per-window loop runs in Rust (``nucleoatac_native.occupancy_track``), a direct
+        port of :meth:`calculateOccupancyMLE_py` that keeps numpy's summation order.
+        """
+        offset=self.start - mat.start
+        if offset<params.flank:
+            raise Exception("For calculateOccupancyMLE, mat does not have sufficient flanking regions", offset)
+        cp = params.occ_calc_params
+        self.vals, self.lower_bound, self.upper_bound = occupancy_track(
+            np.ascontiguousarray(mat.get(lower = 0, upper = params.upper)), offset,
+            np.ascontiguousarray(bias_mat.get(lower = 0, upper = params.upper)), self.start - bias_mat.start,
+            self.end - self.start, params.step, params.halfstep, params.flank,
+            np.ascontiguousarray(cp.nuc_probs), np.ascontiguousarray(cp.nfr_probs),
+            np.ascontiguousarray(cp.alphas), float(cp.cutoff))
+    def calculateOccupancyMLE_py(self, mat, bias_mat, params):
+        """Original pure-numpy implementation (reference for tests)."""
         offset=self.start - mat.start
         if offset<params.flank:
             raise Exception("For calculateOccupancyMLE, mat does not have sufficient flanking regions", offset)
